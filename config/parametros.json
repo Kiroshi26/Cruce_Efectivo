@@ -1,3 +1,11 @@
 {
-  "ruta_base": "\\\\sbmdebns03\\VP SERV CORP\\VP_SERV_CLIE\\DIR_SERV_FINAN\\GCIA_SERV_CONT\\Info Actual\\02_Conc_Bancaria\\09_Nego_Fidu\\01_Soporte Mensual"
+  "ruta_base": "\\\\sbmdebns03\\VP SERV CORP\\VP_SERV_CLIE\\DIR_SERV_FINAN\\GCIA_SERV_CONT\\Info Actual\\02_Conc_Bancaria\\09_Nego_Fidu\\01_Soporte Mensual",
+  "rutas_negocios": {
+    "Actual": "\\\\sbmdebns03\\VP SERV CORP\\VP_SERV_CLIE\\DIR_SERV_FINAN\\GCIA_SERV_CONT\\Info Actual\\02_Conc_Bancaria\\09_Nego_Fidu\\01_Soporte Mensual",
+    "FCP": "\\\\10.8.45.50\\vp serv corp\\VP_SERV_CLIE\\DIR_SERV_FINAN\\GCIA_SERV_CONT\\Info Actual\\02_Conc_Bancaria\\12_Fiduciaria\\01_Soporte Mensual\\FCP",
+    "FIC": "\\\\10.8.45.50\\vp serv corp\\VP_SERV_CLIE\\DIR_SERV_FINAN\\GCIA_SERV_CONT\\Info Actual\\02_Conc_Bancaria\\12_Fiduciaria\\01_Soporte Mensual\\FIC",
+    "ME": "\\\\10.8.45.50\\vp serv corp\\VP_SERV_CLIE\\DIR_SERV_FINAN\\GCIA_SERV_CONT\\Info Actual\\02_Conc_Bancaria\\12_Fiduciaria\\01_Soporte Mensual\\ME",
+    "Portafolios": "\\\\10.8.45.50\\vp serv corp\\VP_SERV_CLIE\\DIR_SERV_FINAN\\GCIA_SERV_CONT\\Info Actual\\02_Conc_Bancaria\\12_Fiduciaria\\01_Soporte Mensual\\Portafolios"
+  },
+  "ruta_salida": "\\\\sbbogscl0\\vfinanci\\gerencia contabilidad impuestos clientes\\Gerencia contabilidad e impuestos clientes\\RAZONABILIDAD New\\PRUEBAS TRANSVERSALES NEW\\Prueba_Efectivo"
 }
