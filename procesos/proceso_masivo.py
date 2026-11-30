@@ -7,12 +7,14 @@ from procesos.proceso_principal import ejecutar
 
 def obtener_criterios(
     anio,
-    periodo
+    periodo,
+    negocio="Actual"
 ):
 
     ruta = obtener_ruta_periodo(
         anio,
-        periodo
+        periodo,
+        negocio
     )
 
     criterios = set()
@@ -46,12 +48,14 @@ def ejecutar_masivo(
     anio,
     periodo,
     archivo_ctasbanc,
-    reportar_evento=None
+    reportar_evento=None,
+    negocio="Actual"
 ):
 
     criterios = obtener_criterios(
         anio,
-        periodo
+        periodo,
+        negocio="Actual"
     )
 
     total = len(criterios)
@@ -97,6 +101,7 @@ def ejecutar_masivo(
                 periodo=periodo,
                 archivo_ctasbanc=archivo_ctasbanc,
                 reportar_evento=reportar_evento,
+                negocio=negocio,
             )
 
             if archivo:

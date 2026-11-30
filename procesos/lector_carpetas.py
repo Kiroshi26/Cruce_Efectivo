@@ -1,16 +1,45 @@
 from pathlib import Path
 
 
-RUTA_BASE = (
-    r"\\sbmdebns03\VP SERV CORP\VP_SERV_CLIE\DIR_SERV_FINAN"
-    r"\GCIA_SERV_CONT\Info Actual\02_Conc_Bancaria"
-    r"\09_Nego_Fidu\01_Soporte Mensual"
-)
+RUTAS_NEGOCIO = {
+    "Actual": (
+        r"\\sbmdebns03\VP SERV CORP\VP_SERV_CLIE\DIR_SERV_FINAN"
+        r"\GCIA_SERV_CONT\Info Actual\02_Conc_Bancaria"
+        r"\09_Nego_Fidu\01_Soporte Mensual"
+    ),
 
+    "FCP": (
+        r"\\10.8.45.50\vp serv corp\VP_SERV_CLIE\DIR_SERV_FINAN"
+        r"\GCIA_SERV_CONT\Info Actual\02_Conc_Bancaria"
+        r"\12_Fiduciaria\01_Soporte Mensual\FCP"
+    ),
 
-def obtener_anios_disponibles():
+    "FIC": (
+        r"\\10.8.45.50\vp serv corp\VP_SERV_CLIE\DIR_SERV_FINAN"
+        r"\GCIA_SERV_CONT\Info Actual\02_Conc_Bancaria"
+        r"\12_Fiduciaria\01_Soporte Mensual\FIC"
+    ),
 
-    ruta_base = Path(RUTA_BASE)
+    "ME": (
+        r"\\10.8.45.50\vp serv corp\VP_SERV_CLIE\DIR_SERV_FINAN"
+        r"\GCIA_SERV_CONT\Info Actual\02_Conc_Bancaria"
+        r"\12_Fiduciaria\01_Soporte Mensual\ME"
+    ),
+
+    "Portafolios": (
+        r"\\10.8.45.50\vp serv corp\VP_SERV_CLIE\DIR_SERV_FINAN"
+        r"\GCIA_SERV_CONT\Info Actual\02_Conc_Bancaria"
+        r"\12_Fiduciaria\01_Soporte Mensual\Portafolios"
+    )
+}
+
+def obtener_ruta_base(negocio="Actual"):
+    return Path(RUTAS_NEGOCIO[negocio])
+
+def obtener_anios_disponibles(
+    negocio="Actual"
+):
+    ruta_base = obtener_ruta_base(negocio)
 
     anios = []
 
@@ -27,9 +56,14 @@ def obtener_anios_disponibles():
     return anios
 
 
-def obtener_meses_disponibles(anio):
-
-    ruta_anio = Path(RUTA_BASE) / anio
+def obtener_meses_disponibles(
+    anio,
+    negocio="Actual"
+):
+    ruta_anio = (
+        obtener_ruta_base(negocio)
+        / anio
+    )
 
     meses = []
 
@@ -54,11 +88,13 @@ def obtener_meses_disponibles(anio):
 
 def obtener_ruta_periodo(
     anio,
-    periodo
+    periodo,
+    negocio="Actual"
 ):
-
     return (
-        Path(RUTA_BASE)
+        obtener_ruta_base(
+            negocio
+        )
         / anio
         / periodo
     )
@@ -67,13 +103,15 @@ def obtener_ruta_periodo(
 def buscar_pdfs(
     criterio,
     anio,
-    periodo
+    periodo,
+    negocio="Actual"
 ):
 
     ruta = obtener_ruta_periodo(
-        anio,
-        periodo
-    )
+    anio,
+    periodo,
+    negocio
+)
 
     print("\nCarpeta encontrada:")
     print(ruta)

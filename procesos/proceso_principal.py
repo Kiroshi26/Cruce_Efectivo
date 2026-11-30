@@ -30,9 +30,11 @@ MESES_CARPETA = {
 }
 
 
-def seleccionar_anio():
+def seleccionar_anio(negocio="Actual"):
 
-    anios = obtener_anios_disponibles()
+    anios = obtener_anios_disponibles(
+        negocio
+    )
 
     print("\nAños disponibles:\n")
 
@@ -52,9 +54,15 @@ def seleccionar_anio():
     return anios[int(opcion) - 1]
 
 
-def seleccionar_mes(anio):
+def seleccionar_mes(
+    anio,
+    negocio="Actual"
+):
 
-    meses = obtener_meses_disponibles(anio)
+    meses = obtener_meses_disponibles(
+        anio,
+        negocio
+    )
 
     print("\nMeses disponibles:\n")
 
@@ -79,7 +87,8 @@ def ejecutar(
     anio=None,
     periodo=None,
     archivo_ctasbanc=None,
-    reportar_evento=None
+    reportar_evento=None,
+    negocio="Actual"
 ):
 
     if criterio is None:
@@ -97,10 +106,13 @@ def ejecutar(
         return
 
     if not anio:
-        anio = seleccionar_anio()
+       anio = seleccionar_anio(negocio)
 
     if not periodo:
-        periodo = seleccionar_mes(anio)
+       periodo = seleccionar_mes(
+       anio,
+       negocio
+    )
 
     diccionario_cuentas = {}
 
@@ -113,10 +125,11 @@ def ejecutar(
         )
 
     pdfs = buscar_pdfs(
-        criterio,
-        anio,
-        periodo
-    )
+    criterio,
+    anio,
+    periodo,
+    negocio
+  )
 
     print("\nPDF encontrados:")
     print("-" * 80)
