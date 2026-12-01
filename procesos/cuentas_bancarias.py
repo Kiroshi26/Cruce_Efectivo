@@ -30,6 +30,14 @@ def validar_columnas(df):
         )
 
 
+def _limpiar_celda(valor):
+    """Convierte valores nulos/NaN de pandas en cadena vacía."""
+    if pd.isna(valor):
+        return ""
+    texto = str(valor).strip()
+    return "" if texto.lower() in {"nan", "none", "nat"} else texto
+
+
 def construir_diccionario(df):
 
     columnas = {
@@ -59,7 +67,7 @@ def construir_diccionario(df):
 
         except Exception:
 
-            cuenta = str(valor).strip()
+            cuenta = _limpiar_celda(valor)
 
         if (
             not cuenta
@@ -67,23 +75,23 @@ def construir_diccionario(df):
         ):
             continue
 
-        descripcion = str(
-            fila[col_descripcion]
-        ).strip()
+        descripcion = _limpiar_celda(fila[col_descripcion])
+        nombre_entidad = _limpiar_celda(fila[col_entidad])
+        moneda = _limpiar_celda(fila[col_moneda])
 
-        nombre_entidad = str(
-            fila[col_entidad]
-        ).strip()
-
-        moneda = str(
-            fila[col_moneda]
-        ).strip()
-
-        resultado[cuenta] = {
+        datos = {
             "tipo_cuenta": descripcion,
             "nombre_entidad": nombre_entidad,
             "moneda": moneda
         }
+
+        resultado[cuenta] = datos
+
+        # Indexar también sin sufijo (ej. "111510001555-116" -> "111510001555") si no colisiona
+        if "-" in cuenta:
+            base = cuenta.split("-")[0].strip()
+            if base and base not in resultado:
+                resultado[base] = datos
 
     return resultado
 

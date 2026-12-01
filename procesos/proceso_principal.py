@@ -52,14 +52,23 @@ def seleccionar_mes(anio, negocio="Actual"):
     return meses[int(opcion) - 1]
 
 
+def _valor_limpio(valor):
+    texto = str(valor or "").strip()
+    return "" if texto.lower() in {"nan", "none", "nat"} else texto
+
+
 def _extraer_datos_registro(pdf_path, diccionario_cuentas):
-    """Procesa un único archivo PDF y retorna su registro con información cruzada."""
+    """
+    Procesa un único archivo PDF y retorna su registro con información cruzada.
+    Si la cuenta no aparece en el maestro CTASBANC (o algún campo está vacío),
+    completa Tipo Cuenta, Nombre Entidad y Moneda directamente desde el PDF.
+    """
     resultado = leer_pdf(pdf_path)
 
     try:
         cuenta = str(int(float(resultado["cuenta"])))
     except Exception:
-        cuenta = str(resultado["cuenta"]).strip()
+        cuenta = str(resultado.get("cuenta", "")).strip()
 
     datos_cta = diccionario_cuentas.get(cuenta, {})
     tipo_cuenta = ""
@@ -67,9 +76,17 @@ def _extraer_datos_registro(pdf_path, diccionario_cuentas):
     moneda = ""
 
     if isinstance(datos_cta, dict):
-        tipo_cuenta = datos_cta.get("tipo_cuenta", "")
-        nombre_entidad = datos_cta.get("nombre_entidad", "")
-        moneda = datos_cta.get("moneda", "")
+        tipo_cuenta = _valor_limpio(datos_cta.get("tipo_cuenta", ""))
+        nombre_entidad = _valor_limpio(datos_cta.get("nombre_entidad", ""))
+        moneda = _valor_limpio(datos_cta.get("moneda", ""))
+
+    # Completar con información extraída del PDF si no hubo coincidencia en insumos
+    if not tipo_cuenta:
+        tipo_cuenta = _valor_limpio(resultado.get("tipo_cuenta", ""))
+    if not nombre_entidad:
+        nombre_entidad = _valor_limpio(resultado.get("nombre_entidad", ""))
+    if not moneda:
+        moneda = _valor_limpio(resultado.get("moneda", ""))
 
     return {
         "Cuenta": cuenta,
