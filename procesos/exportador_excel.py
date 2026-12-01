@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -10,6 +11,59 @@ RUTA_SALIDA_DEFAULT = Path(
     r"\Gerencia contabilidad e impuestos clientes\RAZONABILIDAD New"
     r"\PRUEBAS TRANSVERSALES NEW\Prueba_Efectivo"
 )
+
+NOMBRES_MESES = {
+    1: "Enero",
+    2: "Febrero",
+    3: "Marzo",
+    4: "Abril",
+    5: "Mayo",
+    6: "Junio",
+    7: "Julio",
+    8: "Agosto",
+    9: "Septiembre",
+    10: "Octubre",
+    11: "Noviembre",
+    12: "Diciembre",
+}
+
+ABREV_A_NUM_MES = {
+    "ENE": 1, "ENERO": 1, "JAN": 1,
+    "FEB": 2, "FEBRERO": 2,
+    "MAR": 3, "MARZO": 3,
+    "ABR": 4, "ABRIL": 4, "APR": 4,
+    "MAY": 5, "MAYO": 5,
+    "JUN": 6, "JUNIO": 6,
+    "JUL": 7, "JULIO": 7,
+    "AGO": 8, "AGOSTO": 8, "AUG": 8,
+    "SEP": 9, "SEPT": 9, "SEPTIEMBRE": 9, "SET": 9,
+    "OCT": 10, "OCTUBRE": 10,
+    "NOV": 11, "NOVIEMBRE": 11,
+    "DIC": 12, "DICIEMBRE": 12, "DEC": 12,
+}
+
+
+def obtener_nombre_carpeta_mes(periodo):
+    """
+    Construye el nombre de carpeta '<NN>_<NombreMes>' (ej. '09_SEP' -> '09_Septiembre').
+    Soporta formatos como '09_SEP', '09', '9', 'Septiembre' o '09_Septiembre'.
+    """
+    texto = str(periodo or "").strip()
+    if not texto:
+        return "00_Sin_Periodo"
+
+    m_num = re.match(r"^(\d{1,2})(?:[_\-\s]+([A-Za-zÁÉÍÓÚáéíóúñÑ]+))?$", texto)
+    if m_num:
+        num = int(m_num.group(1))
+        if 1 <= num <= 12:
+            return f"{num:02d}_{NOMBRES_MESES[num]}"
+
+    clave = texto.upper()
+    if clave in ABREV_A_NUM_MES:
+        num = ABREV_A_NUM_MES[clave]
+        return f"{num:02d}_{NOMBRES_MESES[num]}"
+
+    return re.sub(r'[<>:"/\\|?*]+', "_", texto)
 
 
 def _obtener_ruta_salida_base():
@@ -38,18 +92,20 @@ def exportar_excel(
 ):
     """
     Exporta los resultados a un archivo Excel formateado.
-    Crea automáticamente una subcarpeta con el nombre del negocio dentro de la ruta de salida.
+    Crea automáticamente la carpeta del mes (<NN>_<NombreMes>) y dentro de ella
+    la subcarpeta de la ruta/negocio (<carpeta_salida>/<NN>_<NombreMes>/<negocio>/).
     """
     base_salida = Path(carpeta_salida) if carpeta_salida else _obtener_ruta_salida_base()
-    
-    # Subcarpeta para la ruta / negocio especificado
-    salida_negocio = base_salida / str(negocio)
+    carpeta_mes = obtener_nombre_carpeta_mes(periodo)
+
+    # Carpeta del mes y subcarpeta para la ruta / negocio especificado
+    salida_negocio = base_salida / carpeta_mes / str(negocio)
     salida_negocio.mkdir(
         parents=True,
         exist_ok=True
     )
 
-    # Eliminar versiones anteriores en la subcarpeta del negocio
+    # Eliminar versiones anteriores del mismo criterio dentro de ese mes y negocio
     for archivo_existente in salida_negocio.glob(
         f"Cruce_Efectivo_{criterio}_*.xlsx"
     ):
